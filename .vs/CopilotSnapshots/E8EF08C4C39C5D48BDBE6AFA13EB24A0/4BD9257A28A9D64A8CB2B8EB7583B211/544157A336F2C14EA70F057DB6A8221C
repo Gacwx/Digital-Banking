@@ -1,0 +1,73 @@
+﻿using System.Security.Claims;
+using DigitalBanking.Domain.Entities;
+using DigitalBanking.Domain.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
+
+namespace DigitalBanking.Api.Hubs;
+
+/// SignalR hub for user-to-user chat. Stores messages and forwards them to the recipient.
+[Authorize]
+public class ChatHub : Hub
+{
+    private readonly IGenericRepository<ChatMessage> _chatMessagesRepository;
+    private readonly IGenericRepository<User> _usersRepository;
+    private readonly IUnitOfWork _unitOfWork;
+
+    public ChatHub(IGenericRepository<ChatMessage> chatMessagesRepository,
+                   IGenericRepository<User> usersRepository,
+                   IUnitOfWork unitOfWork)
+    {
+        _chatMessagesRepository = chatMessagesRepository;
+        _usersRepository = usersRepository;
+        _unitOfWork = unitOfWork;
+    }
+
+    /// Send a direct message from the connected user to another user (by userId string GUID).
+    /// Stores the message in the database and sends it to both sender and receiver.
+    /// Recipient user id as string (GUID)
+    /// Message text
+    public async Task SendMessageToUser(string toUserId, string message)
+    {
+        var fromUserIdString = Context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                               ?? Context.User?.FindFirst("sub")?.Value;
+
+        if (string.IsNullOrWhiteSpace(fromUserIdString) || string.IsNullOrWhiteSpace(toUserId) || string.IsNullOrWhiteSpace(message))
+            return;
+
+        if (!Guid.TryParse(fromUserIdString, out var fromUserId) || !Guid.TryParse(toUserId, out var toUserGuid))
+            return;
+
+        // Load user information to get emails
+        var fromUser = await _usersRepository.Query().Where(u => u.Id == fromUserId).FirstOrDefaultAsync();
+        var toUser = await _usersRepository.Query().Where(u => u.Id == toUserGuid).FirstOrDefaultAsync();
+
+        var chatMessage = new ChatMessage
+        {
+            FromUserId = fromUserId,
+            ToUserId = toUserGuid,
+            Text = message,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        await _chatMessagesRepository.AddAsync(chatMessage);
+        await _unitOfWork.SaveChangesAsync();
+
+        var payload = new
+        {
+            fromUserId = fromUserId,
+            toUserId = toUserGuid,
+            fromUserEmail = fromUser?.Email,
+            toUserEmail = toUser?.Email,
+            text = message,
+            createdAt = chatMessage.CreatedAt
+        };
+
+        // Send to recipient
+        await Clients.User(toUserId).SendAsync("ReceiveMessage", payload);
+
+        // Send confirmation to sender
+        await Clients.User(fromUserIdString).SendAsync("ReceiveMessage", payload);
+    }
+}

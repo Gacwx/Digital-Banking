@@ -1,0 +1,95 @@
+﻿using System.Security.Claims;
+using DigitalBanking.Domain.Entities;
+using DigitalBanking.Domain.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
+
+namespace DigitalBanking.Api.Hubs;
+
+/// SignalR hub for user-to-user chat. Stores messages and forwards them to the recipient.
+[Authorize]
+public class ChatHub : Hub
+{
+    private readonly IGenericRepository<ChatMessage> _chatMessagesRepository;
+    private readonly IGenericRepository<User> _usersRepository;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly ILogger<ChatHub> _logger;
+
+    public ChatHub(IGenericRepository<ChatMessage> chatMessagesRepository,
+                   IGenericRepository<User> usersRepository,
+                   IUnitOfWork unitOfWork,
+                   ILogger<ChatHub> logger)
+    {
+        _chatMessagesRepository = chatMessagesRepository;
+        _usersRepository = usersRepository;
+        _unitOfWork = unitOfWork;
+        _logger = logger;
+    }
+
+    /// Send a direct message from the connected user to another user (by userId string GUID).
+    /// Stores the message in the database and sends it to both sender and receiver.
+    /// Recipient user id as string (GUID)
+    /// Message text
+    public async Task SendMessageToUser(string toUserId, string message)
+    {
+        var fromUserIdString = Context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                               ?? Context.User?.FindFirst("sub")?.Value;
+
+        if (string.IsNullOrWhiteSpace(fromUserIdString))
+        {
+            _logger.LogWarning("SendMessageToUser: Missing user id in token");
+            await Clients.Caller.SendAsync("Error", "User not authenticated");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(toUserId) || string.IsNullOrWhiteSpace(message))
+        {
+            _logger.LogWarning("SendMessageToUser: Invalid parameters from {UserId}", fromUserIdString);
+            await Clients.Caller.SendAsync("Error", "Invalid parameters");
+            return;
+        }
+
+        if (!Guid.TryParse(fromUserIdString, out var fromUserId) || !Guid.TryParse(toUserId, out var toUserGuid))
+        {
+            _logger.LogWarning("SendMessageToUser: Invalid GUID format (from: {From}, to: {To})", fromUserIdString, toUserId);
+            await Clients.Caller.SendAsync("Error", "Invalid user ID format");
+            return;
+        }
+
+        try
+        {
+            var fromUser = await _usersRepository.Query().FirstOrDefaultAsync(u => u.Id == fromUserId);
+            var toUser = await _usersRepository.Query().FirstOrDefaultAsync(u => u.Id == toUserGuid);
+
+            var chatMessage = new ChatMessage
+            {
+                FromUserId = fromUserId,
+                ToUserId = toUserGuid,
+                Text = message,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await _chatMessagesRepository.AddAsync(chatMessage);
+            await _unitOfWork.SaveChangesAsync();
+
+            var messageDto = new
+            {
+                fromUserId = fromUserId.ToString(),
+                toUserId = toUserGuid.ToString(),
+                text = message,
+                createdAt = chatMessage.CreatedAt,
+                fromUserEmail = fromUser?.Email,
+                toUserEmail = toUser?.Email
+            };
+
+            await Clients.User(toUserId).SendAsync("ReceiveMessage", messageDto);
+            await Clients.User(fromUserIdString).SendAsync("ReceiveMessage", messageDto);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "SendMessageToUser: Failed to send message from {FromUserId} to {ToUserId}", fromUserIdString, toUserId);
+            await Clients.Caller.SendAsync("Error", $"Failed to send message: {ex.Message}");
+        }
+    }
+}

@@ -1,0 +1,78 @@
+﻿using DigitalBanking.Api.Models;
+using DigitalBanking.Domain.Entities;
+using DigitalBanking.Domain.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace DigitalBanking.Api.Controllers;
+
+/// API endpoints to lookup users by email or username.
+/// Used by MVC frontend to resolve recipient user id (toUserId) when users enter email/username.
+[Route("api/[controller]")]
+[ApiController]
+[Authorize]
+public class UsersController : ControllerBase
+{
+    private readonly IGenericRepository<User> _usersRepository;
+
+    public UsersController(IGenericRepository<User> usersRepository)
+    {
+        _usersRepository = usersRepository;
+    }
+
+    /// Find user by exact email (case-insensitive).
+    /// This endpoint is used by MVC front to find recipient's user id when user provides an email.
+    [HttpGet("by-email")]
+    public async Task<IActionResult> GetByEmail([FromQuery] string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            return BadRequest(new { Message = "Email is required" });
+
+        var user = await _usersRepository.Query()
+            .FirstOrDefaultAsync(u => u.Email.ToLower() == email.ToLower());
+
+        if (user == null)
+            return NotFound(new { Message = "User not found" });
+
+        var dto = new UserLookupDto
+        {
+            Id = user.Id,
+            UserName = user.UserName,
+            Email = user.Email,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            AvatarUrl = user.AvatarUrl,
+            Balance = user.Balance
+        };
+
+        return Ok(dto);
+    }
+
+    /// Find user by username (exact match, case-insensitive).
+    [HttpGet("by-username")]
+    public async Task<IActionResult> GetByUserName([FromQuery] string userName)
+    {
+        if (string.IsNullOrWhiteSpace(userName))
+            return BadRequest(new { Message = "UserName is required" });
+
+        var user = await _usersRepository.Query()
+            .FirstOrDefaultAsync(u => u.UserName.ToLower() == userName.ToLower());
+
+        if (user == null)
+            return NotFound(new { Message = "User not found" });
+
+        var dto = new UserLookupDto
+        {
+            Id = user.Id,
+            UserName = user.UserName,
+            Email = user.Email,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            AvatarUrl = user.AvatarUrl,
+            Balance = user.Balance
+        };
+
+        return Ok(dto);
+    }
+}

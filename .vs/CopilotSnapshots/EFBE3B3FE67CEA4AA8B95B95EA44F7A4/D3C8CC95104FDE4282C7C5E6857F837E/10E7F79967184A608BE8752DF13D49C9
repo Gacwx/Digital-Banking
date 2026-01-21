@@ -1,0 +1,209 @@
+﻿using System.Security.Claims;
+using DigitalBanking.Application.DTOs;
+using DigitalBanking.Application.Interfaces;
+using DigitalBanking.Domain.Entities;
+using DigitalBanking.Domain.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace DigitalBanking.Api.Controllers;
+
+/// <summary>
+/// Controller for managing financial transactions.
+/// 
+/// All tables and relationships in Oracle were created via EF Core migrations:
+/// - dotnet ef migrations add InitialCreate -p DigitalBanking.Infrastructure -s DigitalBanking.Api -o Persistence/Migrations
+/// - dotnet ef database update -p DigitalBanking.Infrastructure -s DigitalBanking.Api
+/// 
+/// Tables: USERS, TRANSACTIONS, NOTIFICATIONS, CHAT_MESSAGES, FILE_RESOURCES, AUDIT_LOGS
+/// </summary>
+[Route("api/[controller]")]
+[ApiController]
+[Authorize]
+public class TransactionsController : ControllerBase
+{
+    private readonly ITransactionService _transactionService;
+    private readonly IGenericRepository<Transaction> _transactionRepository;
+
+    public TransactionsController(
+        ITransactionService transactionService,
+        IGenericRepository<Transaction> transactionRepository)
+    {
+        _transactionService = transactionService;
+        _transactionRepository = transactionRepository;
+    }
+
+    /// <summary>
+    /// Transfer money to another user
+    /// </summary>
+    /// <param name="request">Transfer data</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>Transaction result</returns>
+    [HttpPost("transfer")]
+    public async Task<IActionResult> Transfer(
+        [FromBody] TransferRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            // Get current user ID from JWT token
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value 
+                           ?? User.FindFirst("sub")?.Value;
+
+            if (string.IsNullOrEmpty(userIdClaim) || !Guid.TryParse(userIdClaim, out var fromUserId))
+            {
+                return Unauthorized(new { Message = "Invalid user token" });
+            }
+
+            // Execute transfer via service
+            var result = await _transactionService.TransferAsync(
+                fromUserId,
+                request,
+                cancellationToken);
+
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Business errors (insufficient funds, user blocked, etc.)
+            return BadRequest(new { Message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            // Unexpected errors
+            return StatusCode(500, new 
+            { 
+                Message = "Internal server error during transfer execution", 
+                Details = ex.Message 
+            });
+        }
+    }
+
+    /// <summary>
+    /// Get list of current user's transactions
+    /// </summary>
+    /// <param name="from">Start date for filtering (optional)</param>
+    /// <param name="to">End date for filtering (optional)</param>
+    /// <returns>List of transactions</returns>
+    [HttpGet("my")]
+    public async Task<IActionResult> GetMyTransactions(
+        [FromQuery] DateTime? from = null,
+        [FromQuery] DateTime? to = null)
+    {
+        try
+        {
+            // Get current user ID from JWT token
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value 
+                           ?? User.FindFirst("sub")?.Value;
+
+            if (string.IsNullOrEmpty(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId))
+            {
+                return Unauthorized(new { Message = "Invalid user token" });
+            }
+
+            // Base query: all user transactions (sent and received)
+            var query = _transactionRepository.Query()
+                .Where(t => t.FromUserId == userId || t.ToUserId == userId);
+
+            // Filter by start date
+            if (from.HasValue)
+            {
+                query = query.Where(t => t.CreatedAt >= from.Value);
+            }
+
+            // Filter by end date
+            if (to.HasValue)
+            {
+                query = query.Where(t => t.CreatedAt <= to.Value);
+            }
+
+            // Sort by creation date (newest first)
+            var transactions = await query
+                .OrderByDescending(t => t.CreatedAt)
+                .ToListAsync();
+
+            var result = transactions.Select(t => new TransactionListItemDto(
+                t.Id,
+                t.FromUserId,
+                t.ToUserId,
+                t.Amount,
+                t.Currency,
+                t.CreatedAt,
+                t.Status,
+                t.Type,
+                t.Description
+            )).ToList();
+
+            return Ok(new
+            {
+                Total = result.Count,
+                From = from,
+                To = to,
+                Transactions = result
+            });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new 
+            { 
+                Message = "Internal server error while retrieving transactions", 
+                Details = ex.Message 
+            });
+        }
+    }
+
+    /// <summary>
+    /// Get details of specific transaction
+    /// </summary>
+    /// <param name="id">Transaction ID</param>
+    /// <returns>Transaction details</returns>
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetTransactionById(long id)
+    {
+        try
+        {
+            // Get current user ID from JWT token
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value 
+                           ?? User.FindFirst("sub")?.Value;
+
+            if (string.IsNullOrEmpty(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId))
+            {
+                return Unauthorized(new { Message = "Invalid user token" });
+            }
+
+            // Find transaction
+            var transaction = await _transactionRepository.Query()
+                .Where(t => t.Id == id && (t.FromUserId == userId || t.ToUserId == userId))
+                .FirstOrDefaultAsync();
+
+            if (transaction == null)
+            {
+                return NotFound(new { Message = $"Transaction with ID {id} not found or inaccessible" });
+            }
+
+            // Form result
+            var result = new TransactionListItemDto(
+                transaction.Id,
+                transaction.FromUserId,
+                transaction.ToUserId,
+                transaction.Amount,
+                transaction.Currency,
+                transaction.CreatedAt,
+                transaction.Status,
+                transaction.Type,
+                transaction.Description
+            );
+
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new 
+            { 
+                Message = "Internal server error while retrieving transaction", 
+                Details = ex.Message 
+            });
+        }
+    }
+}

@@ -1,0 +1,149 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A97CDB5E-A873-407A-AD0D-53D8A4EA192D}|DigitalBanking.Web\\DigitalBanking.Web.csproj|c:\\users\\qacay\\source\\repos\\digitalbankingsolution\\digitalbanking.web\\views\\chat\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{A97CDB5E-A873-407A-AD0D-53D8A4EA192D}|DigitalBanking.Web\\DigitalBanking.Web.csproj|solutionrelative:digitalbanking.web\\views\\chat\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A97CDB5E-A873-407A-AD0D-53D8A4EA192D}|DigitalBanking.Web\\DigitalBanking.Web.csproj|c:\\users\\qacay\\source\\repos\\digitalbankingsolution\\digitalbanking.web\\controllers\\chatcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A97CDB5E-A873-407A-AD0D-53D8A4EA192D}|DigitalBanking.Web\\DigitalBanking.Web.csproj|solutionrelative:digitalbanking.web\\controllers\\chatcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C2D93B89-5BE9-4F58-B029-0F617B50BF68}|DigitalBanking.Api\\DigitalBanking.Api.csproj|c:\\users\\qacay\\source\\repos\\digitalbankingsolution\\digitalbanking.api\\controllers\\transactionscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C2D93B89-5BE9-4F58-B029-0F617B50BF68}|DigitalBanking.Api\\DigitalBanking.Api.csproj|solutionrelative:digitalbanking.api\\controllers\\transactionscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C2D93B89-5BE9-4F58-B029-0F617B50BF68}|DigitalBanking.Api\\DigitalBanking.Api.csproj|c:\\users\\qacay\\source\\repos\\digitalbankingsolution\\digitalbanking.api\\models\\sendchatmessagerequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C2D93B89-5BE9-4F58-B029-0F617B50BF68}|DigitalBanking.Api\\DigitalBanking.Api.csproj|solutionrelative:digitalbanking.api\\models\\sendchatmessagerequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C2D93B89-5BE9-4F58-B029-0F617B50BF68}|DigitalBanking.Api\\DigitalBanking.Api.csproj|c:\\users\\qacay\\source\\repos\\digitalbankingsolution\\digitalbanking.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C2D93B89-5BE9-4F58-B029-0F617B50BF68}|DigitalBanking.Api\\DigitalBanking.Api.csproj|solutionrelative:digitalbanking.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C2D93B89-5BE9-4F58-B029-0F617B50BF68}|DigitalBanking.Api\\DigitalBanking.Api.csproj|c:\\users\\qacay\\source\\repos\\digitalbankingsolution\\digitalbanking.api\\hubs\\chathub.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C2D93B89-5BE9-4F58-B029-0F617B50BF68}|DigitalBanking.Api\\DigitalBanking.Api.csproj|solutionrelative:digitalbanking.api\\hubs\\chathub.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C2D93B89-5BE9-4F58-B029-0F617B50BF68}|DigitalBanking.Api\\DigitalBanking.Api.csproj|c:\\users\\qacay\\source\\repos\\digitalbankingsolution\\digitalbanking.api\\hubs\\notificationhub.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C2D93B89-5BE9-4F58-B029-0F617B50BF68}|DigitalBanking.Api\\DigitalBanking.Api.csproj|solutionrelative:digitalbanking.api\\hubs\\notificationhub.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C2D93B89-5BE9-4F58-B029-0F617B50BF68}|DigitalBanking.Api\\DigitalBanking.Api.csproj|c:\\users\\qacay\\source\\repos\\digitalbankingsolution\\digitalbanking.api\\infrastructure\\jwtuseridprovider.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C2D93B89-5BE9-4F58-B029-0F617B50BF68}|DigitalBanking.Api\\DigitalBanking.Api.csproj|solutionrelative:digitalbanking.api\\infrastructure\\jwtuseridprovider.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\DigitalBanking.Web\\Views\\Chat\\Index.cshtml",
+              "RelativeDocumentMoniker": "DigitalBanking.Web\\Views\\Chat\\Index.cshtml",
+              "ToolTip": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\DigitalBanking.Web\\Views\\Chat\\Index.cshtml",
+              "RelativeToolTip": "DigitalBanking.Web\\Views\\Chat\\Index.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-20T18:16:35.296Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "ChatController.cs",
+              "DocumentMoniker": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\DigitalBanking.Web\\Controllers\\ChatController.cs",
+              "RelativeDocumentMoniker": "DigitalBanking.Web\\Controllers\\ChatController.cs",
+              "ToolTip": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\DigitalBanking.Web\\Controllers\\ChatController.cs",
+              "RelativeToolTip": "DigitalBanking.Web\\Controllers\\ChatController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAEgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-20T18:15:44.818Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "TransactionsController.cs",
+              "DocumentMoniker": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\DigitalBanking.Api\\Controllers\\TransactionsController.cs",
+              "RelativeDocumentMoniker": "DigitalBanking.Api\\Controllers\\TransactionsController.cs",
+              "ToolTip": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\DigitalBanking.Api\\Controllers\\TransactionsController.cs",
+              "RelativeToolTip": "DigitalBanking.Api\\Controllers\\TransactionsController.cs",
+              "ViewState": "AgIAAFgBAAAAAAAAAAAowKcBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-20T18:14:07.139Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "SendChatMessageRequest.cs",
+              "DocumentMoniker": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\DigitalBanking.Api\\Models\\SendChatMessageRequest.cs",
+              "RelativeDocumentMoniker": "DigitalBanking.Api\\Models\\SendChatMessageRequest.cs",
+              "ToolTip": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\DigitalBanking.Api\\Models\\SendChatMessageRequest.cs",
+              "RelativeToolTip": "DigitalBanking.Api\\Models\\SendChatMessageRequest.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-20T18:13:57.253Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "ChatHub.cs",
+              "DocumentMoniker": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\DigitalBanking.Api\\Hubs\\ChatHub.cs",
+              "RelativeDocumentMoniker": "DigitalBanking.Api\\Hubs\\ChatHub.cs",
+              "ToolTip": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\DigitalBanking.Api\\Hubs\\ChatHub.cs",
+              "RelativeToolTip": "DigitalBanking.Api\\Hubs\\ChatHub.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAFcAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-20T17:39:51.518Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "JwtUserIdProvider.cs",
+              "DocumentMoniker": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\DigitalBanking.Api\\Infrastructure\\JwtUserIdProvider.cs",
+              "RelativeDocumentMoniker": "DigitalBanking.Api\\Infrastructure\\JwtUserIdProvider.cs",
+              "ToolTip": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\DigitalBanking.Api\\Infrastructure\\JwtUserIdProvider.cs",
+              "RelativeToolTip": "DigitalBanking.Api\\Infrastructure\\JwtUserIdProvider.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-20T17:26:55.546Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "NotificationHub.cs",
+              "DocumentMoniker": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\DigitalBanking.Api\\Hubs\\NotificationHub.cs",
+              "RelativeDocumentMoniker": "DigitalBanking.Api\\Hubs\\NotificationHub.cs",
+              "ToolTip": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\DigitalBanking.Api\\Hubs\\NotificationHub.cs",
+              "RelativeToolTip": "DigitalBanking.Api\\Hubs\\NotificationHub.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-20T17:25:53.534Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\DigitalBanking.Api\\Program.cs",
+              "RelativeDocumentMoniker": "DigitalBanking.Api\\Program.cs",
+              "ToolTip": "C:\\Users\\qacay\\source\\repos\\DigitalBankingSolution\\DigitalBanking.Api\\Program.cs",
+              "RelativeToolTip": "DigitalBanking.Api\\Program.cs",
+              "ViewState": "AgIAAF4AAAAAAAAAAAAkwH0AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-20T17:16:29.007Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

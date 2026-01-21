@@ -1,0 +1,52 @@
+﻿using DigitalBanking.Web.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container
+builder.Services.AddControllersWithViews();
+
+// Add HttpContextAccessor
+builder.Services.AddHttpContextAccessor();
+
+// Add ApiClient service
+builder.Services.AddScoped<ApiClient>();
+
+// Configure HttpClient for API calls
+builder.Services.AddHttpClient("DigitalBankingAPI", client =>
+{
+    // Базовый URL API (будет настроен позже)
+    client.BaseAddress = new Uri(builder.Configuration["ApiSettings:BaseUrl"] ?? "https://localhost:5001/api/");
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+});
+
+// Add session support for storing JWT token
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(60);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+
+app.UseRouting();
+
+app.UseSession();
+
+app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.Run();

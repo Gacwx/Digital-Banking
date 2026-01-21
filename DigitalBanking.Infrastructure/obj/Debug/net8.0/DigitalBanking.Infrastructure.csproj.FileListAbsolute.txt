@@ -1,0 +1,17 @@
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\bin\Debug\net8.0\DigitalBanking.Infrastructure.deps.json
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\bin\Debug\net8.0\DigitalBanking.Infrastructure.runtimeconfig.json
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\bin\Debug\net8.0\DigitalBanking.Infrastructure.dll
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\bin\Debug\net8.0\DigitalBanking.Infrastructure.pdb
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\bin\Debug\net8.0\DigitalBanking.Domain.dll
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\bin\Debug\net8.0\DigitalBanking.Domain.pdb
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\obj\Debug\net8.0\DigitalBanking.Infrastructure.csproj.AssemblyReference.cache
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\obj\Debug\net8.0\DigitalBanking.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\obj\Debug\net8.0\DigitalBanking.Infrastructure.AssemblyInfoInputs.cache
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\obj\Debug\net8.0\DigitalBanking.Infrastructure.AssemblyInfo.cs
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\obj\Debug\net8.0\DigitalBanking.Infrastructure.csproj.CoreCompileInputs.cache
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\obj\Debug\net8.0\DigitalB.8D8B7E9E.Up2Date
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\obj\Debug\net8.0\DigitalBanking.Infrastructure.dll
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\obj\Debug\net8.0\refint\DigitalBanking.Infrastructure.dll
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\obj\Debug\net8.0\DigitalBanking.Infrastructure.pdb
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\obj\Debug\net8.0\DigitalBanking.Infrastructure.genruntimeconfig.cache
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Infrastructure\obj\Debug\net8.0\ref\DigitalBanking.Infrastructure.dll

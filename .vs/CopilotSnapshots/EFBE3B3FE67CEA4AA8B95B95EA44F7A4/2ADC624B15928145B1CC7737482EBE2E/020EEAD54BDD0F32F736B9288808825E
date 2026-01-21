@@ -1,0 +1,205 @@
+﻿using DigitalBanking.Web.Models;
+using DigitalBanking.Web.Services;
+using Microsoft.AspNetCore.Mvc;
+
+namespace DigitalBanking.Web.Controllers;
+
+public class AccountController : Controller
+{
+    private readonly IApiClient _apiClient;
+
+    public AccountController(IApiClient apiClient)
+    {
+        _apiClient = apiClient;
+    }
+
+    #region Register
+
+    /// GET: /Account/Register
+    /// Отображает форму регистрации
+    [HttpGet]
+    public IActionResult Register()
+    {
+        // Если пользователь уже авторизован, перенаправляем на Dashboard
+        if (!string.IsNullOrEmpty(HttpContext.Session.GetString("JwtToken")))
+        {
+            return RedirectToAction("Index", "Dashboard");
+        }
+
+        return View();
+    }
+
+    /// POST: /Account/Register
+    /// Обрабатывает регистрацию нового пользователя через API
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Register(RegisterViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        try
+        {
+            // Отправка запроса на регистрацию к API
+            var response = await _apiClient.PostAsync("/api/auth/register", new
+            {
+                userName = model.UserName,
+                email = model.Email,
+                password = model.Password,
+                firstName = model.FirstName,
+                lastName = model.LastName
+            });
+
+            if (response.IsSuccessStatusCode)
+            {
+                // Успешная регистрация
+                TempData["SuccessMessage"] = "Registration successful! Please login.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            // Обработка ошибки от API
+            var errorMessage = await response.GetErrorMessageAsync();
+            ModelState.AddModelError(string.Empty, errorMessage);
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError(string.Empty, $"Registration failed: {ex.Message}");
+        }
+
+        return View(model);
+    }
+
+    #endregion
+
+    #region Login
+
+    /// GET: /Account/Login
+    /// Отображает форму входа
+    [HttpGet]
+    public IActionResult Login()
+    {
+        // Если пользователь уже авторизован, перенаправляем на Dashboard
+        if (!string.IsNullOrEmpty(HttpContext.Session.GetString("JwtToken")))
+        {
+            return RedirectToAction("Index", "Dashboard");
+        }
+
+        return View();
+    }
+
+    /// POST: /Account/Login
+    /// Обрабатывает вход пользователя через API
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Login(LoginViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        try
+        {
+            // Отправка запроса на вход к API
+            var response = await _apiClient.PostAsync("/api/auth/login", new
+            {
+                userNameOrEmail = model.UserNameOrEmail,
+                password = model.Password
+            });
+
+            if (response.IsSuccessStatusCode)
+            {
+                // Десериализация ответа
+                var result = await response.ReadAsAsync<AuthResponse>();
+
+                if (result != null)
+                {
+                    // Сохранение JWT токена в cookie
+                    var cookieOptions = new CookieOptions
+                    {
+                        HttpOnly = true, // Защита от XSS атак
+                        Secure = true,   // Только HTTPS
+                        SameSite = SameSiteMode.Strict,
+                        Expires = model.RememberMe 
+                            ? DateTimeOffset.UtcNow.AddDays(30) 
+                            : DateTimeOffset.UtcNow.AddHours(1)
+                    };
+
+                    Response.Cookies.Append("AuthToken", result.Token, cookieOptions);
+
+                    // Дополнительно сохраняем в сессии для отображения в UI
+                    HttpContext.Session.SetString("JwtToken", result.Token);
+                    HttpContext.Session.SetString("UserName", result.UserName);
+                    HttpContext.Session.SetString("UserEmail", result.Email);
+                    HttpContext.Session.SetString("UserRole", result.Role);
+
+                    TempData["SuccessMessage"] = $"Welcome back, {result.UserName}!";
+                    return RedirectToAction("Index", "Dashboard");
+                }
+            }
+
+            // Обработка ошибки от API
+            var errorMessage = await response.GetErrorMessageAsync();
+            ModelState.AddModelError(string.Empty, errorMessage);
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError(string.Empty, $"Login failed: {ex.Message}");
+        }
+
+        return View(model);
+    }
+
+    #endregion
+
+    #region Logout
+
+    /// POST: /Account/Logout
+    /// Выход пользователя из системы
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Logout()
+    {
+        // Удаление JWT токена из cookie
+        Response.Cookies.Delete("AuthToken");
+
+        // Очистка сессии
+        HttpContext.Session.Clear();
+
+        TempData["InfoMessage"] = "You have been logged out successfully.";
+        return RedirectToAction(nameof(Login));
+    }
+
+    #endregion
+
+    #region Profile
+
+    /// <summary>
+    /// GET: /Account/Profile
+    /// Отображает профиль пользователя
+    /// </summary>
+    [HttpGet]
+    public IActionResult Profile()
+    {
+        // Проверка авторизации
+        if (string.IsNullOrEmpty(HttpContext.Session.GetString("JwtToken")))
+        {
+            return RedirectToAction(nameof(Login));
+        }
+
+        return View();
+    }
+
+    #endregion
+}
+
+/// Модель ответа от API при логине
+public class AuthResponse
+{
+    public string Token { get; set; } = string.Empty;
+    public string UserName { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Role { get; set; } = string.Empty;
+}

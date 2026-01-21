@@ -1,0 +1,10 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
+
+namespace DigitalBanking.Api.Hubs;
+
+[Authorize]
+public class NotificationHub : Hub
+{
+    // Server pushes notifications via IHubContext; no public hub methods required.
+}

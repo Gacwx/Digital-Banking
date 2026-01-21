@@ -1,0 +1,17 @@
+﻿{
+  "ConnectionStrings": {
+    "OracleDb": "User Id=gachay;Password=Qmeafq16;Data Source=(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=localhost)(PORT=1521)))(CONNECT_DATA=(SERVER=DEDICATED)(sid=orcl)))"
+  },
+  "Stripe": {
+    "PublishableKey": "pk_test_YOUR_PUBLISHABLE_KEY",
+    "SecretKey": "sk_test_YOUR_SECRET_KEY",
+    "WebhookSecret": "whsec_YOUR_WEBHOOK_SECRET"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*"
+}

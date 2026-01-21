@@ -1,0 +1,82 @@
+﻿using DigitalBanking.Application.DTOs;
+using DigitalBanking.Application.Interfaces;
+using Microsoft.Extensions.Configuration;
+using Stripe;
+
+namespace DigitalBanking.Application.Services;
+
+/// Сервис для интеграции с платёжной системой Stripe.
+/// Обрабатывает создание PaymentIntent и проверку статуса платежей.
+public class StripePaymentService : IStripePaymentService
+{
+    private readonly string _secretKey;
+
+    public StripePaymentService(IConfiguration configuration)
+    {
+        _secretKey = configuration["Stripe:SecretKey"] 
+            ?? throw new InvalidOperationException("Stripe:SecretKey not found in configuration");
+        
+        StripeConfiguration.ApiKey = _secretKey;
+    }
+
+    /// Создать намерение платежа (PaymentIntent) в Stripe.
+    public async Task<StripePaymentIntentDto> CreatePaymentIntentAsync(
+        decimal amount,
+        string currency,
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var options = new PaymentIntentCreateOptions
+            {
+                // Stripe работает с минимальными единицами валюты (центы для USD)
+                Amount = (long)(amount * 100),
+                Currency = currency.ToLower(),
+                AutomaticPaymentMethods = new PaymentIntentAutomaticPaymentMethodsOptions
+                {
+                    Enabled = true,
+                },
+                Metadata = new Dictionary<string, string>
+                {
+                    { "userId", userId.ToString() },
+                    { "transactionType", "Deposit" }
+                }
+            };
+
+            var service = new PaymentIntentService();
+            var paymentIntent = await service.CreateAsync(options, cancellationToken: cancellationToken);
+
+            return new StripePaymentIntentDto
+            {
+                PaymentIntentId = paymentIntent.Id,
+                ClientSecret = paymentIntent.ClientSecret,
+                Status = paymentIntent.Status,
+                Amount = amount,
+                Currency = currency
+            };
+        }
+        catch (StripeException ex)
+        {
+            throw new InvalidOperationException($"Stripe error: {ex.Message}", ex);
+        }
+    }
+
+    /// Проверить статус PaymentIntent в Stripe.
+    public async Task<string> GetPaymentIntentStatusAsync(
+        string paymentIntentId,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var service = new PaymentIntentService();
+            var paymentIntent = await service.GetAsync(paymentIntentId, cancellationToken: cancellationToken);
+            
+            return paymentIntent.Status;
+        }
+        catch (StripeException ex)
+        {
+            throw new InvalidOperationException($"Stripe error: {ex.Message}", ex);
+        }
+    }
+}

@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "DigitalBanking.Api\\DigitalBanking.Api.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "DigitalBanking.Web\\DigitalBanking.Web.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

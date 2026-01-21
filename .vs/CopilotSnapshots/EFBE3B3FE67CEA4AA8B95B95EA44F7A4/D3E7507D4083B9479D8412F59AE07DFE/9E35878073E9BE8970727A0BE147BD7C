@@ -1,0 +1,117 @@
+﻿@{
+    ViewData["Title"] = "Chat";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4"><i class="bi bi-chat-dots"></i> Chat</h2>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="mb-3 d-flex justify-content-between align-items-end">
+                <div style="flex:1;">
+                    <label for="toUserId" class="form-label">Recipient User ID</label>
+                    <input type="text" id="toUserId" class="form-control" placeholder="Enter recipient GUID" />
+                </div>
+                <div class="ms-3">
+                    <label class="form-label d-block">Quick</label>
+                    <button id="supportBtn" class="btn btn-outline-primary">Contact Support</button>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="messageInput" class="form-label">Message</label>
+                <textarea id="messageInput" class="form-control" rows="3" placeholder="Type your message..."></textarea>
+            </div>
+            <button id="sendButton" class="btn btn-primary">Send</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Messages</div>
+        <div class="card-body" id="chatMessages" style="max-height: 400px; overflow-y: auto;"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script>
+        (function () {
+            function getCookie(name) {
+                const value = `; ${document.cookie}`;
+                const parts = value.split(`; ${name}=`);
+                if (parts.length === 2) return parts.pop().split(';').shift();
+            }
+
+            const token = getCookie("AuthToken");
+            if (!token) {
+                alert("You are not authenticated");
+                return;
+            }
+
+            // Support user id (replace with real support user guid if available)
+            const SUPPORT_USER_ID = '00000000-0000-0000-0000-000000000001';
+
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl('/hubs/chat', { accessTokenFactory: () => token })
+                .withAutomaticReconnect()
+                .build();
+
+            const messagesDiv = document.getElementById("chatMessages");
+            const toUserInput = document.getElementById("toUserId");
+            const messageInput = document.getElementById("messageInput");
+            const sendButton = document.getElementById("sendButton");
+            const supportBtn = document.getElementById('supportBtn');
+
+            connection.on("ReceiveMessage", function (data) {
+                const msgElement = document.createElement("div");
+                msgElement.classList.add("mb-2");
+
+                let time = '';
+                try { time = new Date(data.createdAt).toLocaleString(); } catch { time = new Date().toLocaleString(); }
+                msgElement.innerText = `[${time}] ${data.fromUserId} → ${data.toUserId}: ${data.text}`;
+                messagesDiv.appendChild(msgElement);
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            });
+
+            supportBtn.addEventListener('click', function () {
+                toUserInput.value = SUPPORT_USER_ID;
+                messageInput.focus();
+            });
+
+            function sendMessage() {
+                const toUserId = toUserInput.value;
+                const message = messageInput.value;
+                if (!toUserId || !message) {
+                    alert("Please provide recipient ID and message text");
+                    return;
+                }
+
+                connection.invoke("SendMessageToUser", toUserId, message)
+                    .then(() => { messageInput.value = ''; })
+                    .catch(function (err) {
+                        console.error(err.toString());
+                        alert('Failed to send message');
+                    });
+            }
+
+            sendButton.addEventListener("click", sendMessage);
+
+            // allow Enter+Ctrl to send
+            messageInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            connection.start().then(function () {
+                // if user came here via top nav Chat link, pre-fill support by default
+                // only if toUserId empty
+                if (!toUserInput.value) {
+                    toUserInput.value = SUPPORT_USER_ID;
+                }
+            }).catch(function (err) {
+                console.error(err.toString());
+            });
+        })();
+    </script>
+}

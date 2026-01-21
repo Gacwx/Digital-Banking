@@ -1,0 +1,12 @@
+﻿{
+  "ConnectionStrings": {
+    "OracleDb": "User Id=system;Password=oracle;Data Source=localhost:1521/XE"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*"
+}

@@ -1,0 +1,28 @@
+[
+  {
+    "ContainingType": "DigitalBanking.Web.Controllers.ApiProxyController",
+    "Method": "GetBalance",
+    "RelativePath": "api/account/balance",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "DigitalBanking.Web.Controllers.ApiProxyController",
+    "Method": "GetUserByEmail",
+    "RelativePath": "api/users/by-email",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "email",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  }
+]

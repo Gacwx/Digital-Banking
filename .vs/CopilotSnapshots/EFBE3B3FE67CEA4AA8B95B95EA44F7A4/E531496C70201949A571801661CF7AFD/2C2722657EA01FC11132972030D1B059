@@ -1,0 +1,47 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome to Digital Banking</h1>
+    <p class="lead">Modern banking solution powered by ASP.NET Core, Oracle, and React</p>
+    
+    <div class="row mt-5">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">🔒 Secure</h5>
+                    <p class="card-text">JWT authentication and Oracle database security</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">⚡ Fast</h5>
+                    <p class="card-text">Real-time notifications via SignalR</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">📊 Reports</h5>
+                    <p class="card-text">Generate PDF and Word reports</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5">
+        @if (Context.Session.GetString("JwtToken") == null)
+        {
+            <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg me-2">Login</a>
+            <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary btn-lg">Register</a>
+        }
+        else
+        {
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary btn-lg">Go to Dashboard</a>
+        }
+    </div>
+</div>

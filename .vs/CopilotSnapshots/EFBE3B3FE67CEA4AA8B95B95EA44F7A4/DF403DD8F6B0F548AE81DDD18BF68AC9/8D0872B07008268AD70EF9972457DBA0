@@ -1,0 +1,13 @@
+﻿using Microsoft.AspNetCore.Mvc;
+
+namespace DigitalBanking.Web.Controllers;
+
+[Route("[controller]/[action]")]
+public class ChatController : Controller
+{
+    [HttpGet]
+    public IActionResult Index()
+    {
+        return View();
+    }
+}

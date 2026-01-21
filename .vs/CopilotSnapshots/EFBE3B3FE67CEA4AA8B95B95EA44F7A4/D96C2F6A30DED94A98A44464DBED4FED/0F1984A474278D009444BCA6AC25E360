@@ -1,0 +1,26 @@
+﻿using Microsoft.AspNetCore.SignalR;
+
+namespace DigitalBanking.Api.Hubs;
+
+/// SignalR Hub для real-time уведомлений пользователей.
+/// 
+/// Клиенты подключаются к этому хабу и получают следующие события:
+/// 
+/// 1. "MoneyReceived" - уведомление о получении денег
+///    Данные события:
+///    - amount (decimal) - сумма полученных средств
+///    - fromUserName (string) - имя пользователя-отправителя
+///    - currency (string) - валюта транзакции
+/// 
+/// Пример использования на клиенте (JavaScript):
+/// connection.on("MoneyReceived", (data) => {
+///     console.log(`Received ${data.amount} ${data.currency} from ${data.fromUserName}`);
+/// });
+/// 
+/// Примечание: SignalR не зависит от Oracle, но данные о транзакции берутся из Oracle,
+/// куда мы пишем через EF Core и миграции (таблица TRANSACTIONS).
+public class NotificationHub : Hub
+{
+    // Клиенты будут автоматически подключаться к этому хабу
+    // и получать уведомления через IHubContext из других сервисов
+}

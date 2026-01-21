@@ -1,0 +1,194 @@
+@{
+    ViewData["Title"] = "Chat";
+    var prefillSupport = (ViewBag.Support as bool?) ?? false;
+    var supportEmail = "support@digitalbanking.com";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4"><i class="bi bi-chat-dots"></i> Simple Chat</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-envelope"></i> Send Message</span>
+            <button id="supportBtn" class="btn btn-sm btn-light text-primary">
+                <i class="bi bi-headset"></i> Contact Support
+            </button>
+        </div>
+        <div class="card-body">
+            <div id="chatStatus" class="d-none alert" role="alert"></div>
+
+            <div class="mb-3">
+                <label for="recipientEmail" class="form-label">Recipient Email</label>
+                <input type="email" class="form-control" id="recipientEmail" placeholder="user@example.com" />
+            </div>
+
+            <div class="mb-3">
+                <label for="messageInput" class="form-label">Message</label>
+                <textarea id="messageInput" class="form-control" rows="3" placeholder="Type your message..."></textarea>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button id="sendButton" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-send"></i> Send
+                </button>
+                <button id="refreshButton" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-repeat"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white">
+            <i class="bi bi-chat-text"></i> Conversation
+        </div>
+        <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+            <ul id="messagesList" class="list-group list-group-flush"></ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const supportEmail = '@supportEmail';
+            const prefillSupport = @(prefillSupport.ToString().ToLower());
+
+            const recipientEmailInput = document.getElementById('recipientEmail');
+            const messageInput = document.getElementById('messageInput');
+            const statusBox = document.getElementById('chatStatus');
+            const messagesList = document.getElementById('messagesList');
+            const sendButton = document.getElementById('sendButton');
+            const refreshButton = document.getElementById('refreshButton');
+            const supportBtn = document.getElementById('supportBtn');
+
+            let currentRecipientId = null;
+
+            if (prefillSupport) {
+                recipientEmailInput.value = supportEmail;
+            }
+
+            function showStatus(message, type = 'info') {
+                statusBox.textContent = message;
+                statusBox.className = `alert alert-${type}`;
+                statusBox.classList.remove('d-none');
+            }
+
+            function clearStatus() {
+                statusBox.classList.add('d-none');
+                statusBox.textContent = '';
+            }
+
+            async function resolveRecipient(email) {
+                const response = await fetch(`/api/users/by-email?email=${encodeURIComponent(email)}`);
+                if (!response.ok) {
+                    throw new Error('Recipient not found');
+                }
+                const data = await response.json();
+                currentRecipientId = data.id;
+                return data;
+            }
+
+            async function sendMessage() {
+                clearStatus();
+                const email = recipientEmailInput.value.trim();
+                const message = messageInput.value.trim();
+
+                if (!email || !message) {
+                    showStatus('Please provide recipient email and message text.', 'warning');
+                    return;
+                }
+
+                try {
+                    await resolveRecipient(email);
+                } catch (err) {
+                    showStatus(err.message, 'danger');
+                    return;
+                }
+
+                const body = new URLSearchParams();
+                body.append('toUserId', currentRecipientId);
+                body.append('message', message);
+
+                const response = await fetch('/Chat/SendMessage', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                    },
+                    body: body.toString()
+                });
+
+                if (response.ok) {
+                    showStatus('Message sent successfully.', 'success');
+                    messageInput.value = '';
+                    loadMessages();
+                } else {
+                    const errorText = await response.text();
+                    showStatus(errorText || 'Failed to send message.', 'danger');
+                }
+            }
+
+            async function loadMessages() {
+                clearStatus();
+                const email = recipientEmailInput.value.trim();
+
+                if (!email) {
+                    showStatus('Enter recipient email to load messages.', 'warning');
+                    return;
+                }
+
+                try {
+                    if (!currentRecipientId) {
+                        await resolveRecipient(email);
+                    }
+                } catch (err) {
+                    showStatus(err.message, 'danger');
+                    return;
+                }
+
+                const response = await fetch(`/Chat/GetMessages?withUserId=${currentRecipientId}`);
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    showStatus(errorText || 'Failed to load messages.', 'danger');
+                    return;
+                }
+
+                const messages = await response.json();
+                renderMessages(messages);
+            }
+
+            function renderMessages(messages) {
+                messagesList.innerHTML = '';
+                if (!messages.length) {
+                    const empty = document.createElement('li');
+                    empty.className = 'list-group-item text-muted';
+                    empty.textContent = 'No messages yet. Start the conversation!';
+                    messagesList.appendChild(empty);
+                    return;
+                }
+
+                messages.forEach(msg => {
+                    const item = document.createElement('li');
+                    item.className = 'list-group-item';
+                    item.innerHTML = `
+                        <div class="d-flex justify-content-between">
+                            <strong>${msg.isMine ? 'You' : 'Partner'}</strong>
+                            <small class="text-muted">${new Date(msg.createdAt).toLocaleString()}</small>
+                        </div>
+                        <div>${msg.text}</div>`;
+                    item.classList.add(msg.isMine ? 'list-group-item-primary' : '');
+                    messagesList.appendChild(item);
+                });
+            }
+
+            sendButton.addEventListener('click', sendMessage);
+            refreshButton.addEventListener('click', loadMessages);
+            supportBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                recipientEmailInput.value = supportEmail;
+                currentRecipientId = null;
+                showStatus('Support email selected. You can now send a message.', 'info');
+            });
+        })();
+    </script>
+}

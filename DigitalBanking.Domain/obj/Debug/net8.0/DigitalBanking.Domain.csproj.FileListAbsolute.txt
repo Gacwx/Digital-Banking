@@ -1,0 +1,11 @@
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Domain\bin\Debug\net8.0\DigitalBanking.Domain.deps.json
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Domain\bin\Debug\net8.0\DigitalBanking.Domain.dll
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Domain\bin\Debug\net8.0\DigitalBanking.Domain.pdb
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Domain\obj\Debug\net8.0\DigitalBanking.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Domain\obj\Debug\net8.0\DigitalBanking.Domain.AssemblyInfoInputs.cache
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Domain\obj\Debug\net8.0\DigitalBanking.Domain.AssemblyInfo.cs
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Domain\obj\Debug\net8.0\DigitalBanking.Domain.csproj.CoreCompileInputs.cache
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Domain\obj\Debug\net8.0\DigitalBanking.Domain.dll
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Domain\obj\Debug\net8.0\refint\DigitalBanking.Domain.dll
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Domain\obj\Debug\net8.0\DigitalBanking.Domain.pdb
+C:\Users\qacay\source\repos\DigitalBankingSolution\DigitalBanking.Domain\obj\Debug\net8.0\ref\DigitalBanking.Domain.dll

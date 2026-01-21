@@ -1,0 +1,97 @@
+﻿using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+
+namespace DigitalBanking.Web.Services;
+
+/// Клиент для взаимодействия с backend API DigitalBanking.Api
+/// Автоматически добавляет JWT токен из сессии к каждому запросу
+public class ApiClient : IApiClient
+{
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IHttpContextAccessor _httpContextAccessor;
+
+    public ApiClient(IHttpClientFactory httpClientFactory, IHttpContextAccessor httpContextAccessor)
+    {
+        _httpClientFactory = httpClientFactory;
+        _httpContextAccessor = httpContextAccessor;
+    }
+
+    /// Создание HttpClient с автоматическим добавлением JWT токена
+    private HttpClient CreateClient()
+    {
+        var client = _httpClientFactory.CreateClient("DigitalBankingApi");
+        
+        // Получение JWT токена из сессии
+        var token = _httpContextAccessor.HttpContext?.Session.GetString("JwtToken");
+        
+        // Добавление токена в заголовок Authorization, если он есть
+        if (!string.IsNullOrEmpty(token))
+        {
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        }
+        
+        return client;
+    }
+
+    /// Отправка HTTP запроса к API
+    public async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request)
+    {
+        var client = CreateClient();
+        
+        // Добавление токена к конкретному запросу (если не был добавлен ранее)
+        var token = _httpContextAccessor.HttpContext?.Session.GetString("JwtToken");
+        if (!string.IsNullOrEmpty(token) && request.Headers.Authorization == null)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        }
+        
+        return await client.SendAsync(request);
+    }
+
+    /// GET запрос к API
+    public async Task<HttpResponseMessage> GetAsync(string endpoint)
+    {
+        var client = CreateClient();
+        return await client.GetAsync(endpoint);
+    }
+
+    /// POST запрос к API с JSON телом
+    public async Task<HttpResponseMessage> PostAsync(string endpoint, object? data = null)
+    {
+        var client = CreateClient();
+        
+        if (data == null)
+        {
+            return await client.PostAsync(endpoint, null);
+        }
+        
+        var json = JsonSerializer.Serialize(data);
+        var content = new StringContent(json, Encoding.UTF8, "application/json");
+        
+        return await client.PostAsync(endpoint, content);
+    }
+
+    /// PUT запрос к API с JSON телом
+    public async Task<HttpResponseMessage> PutAsync(string endpoint, object? data = null)
+    {
+        var client = CreateClient();
+        
+        if (data == null)
+        {
+            return await client.PutAsync(endpoint, null);
+        }
+        
+        var json = JsonSerializer.Serialize(data);
+        var content = new StringContent(json, Encoding.UTF8, "application/json");
+        
+        return await client.PutAsync(endpoint, content);
+    }
+
+    /// DELETE запрос к API
+    public async Task<HttpResponseMessage> DeleteAsync(string endpoint)
+    {
+        var client = CreateClient();
+        return await client.DeleteAsync(endpoint);
+    }
+}

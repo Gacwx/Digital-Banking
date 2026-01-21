@@ -1,0 +1,110 @@
+﻿@{
+    ViewData["Title"] = "My Profile";
+    var userName = Context.Session.GetString("UserName") ?? "User";
+    var userEmail = Context.Session.GetString("UserEmail") ?? "";
+    var userRole = Context.Session.GetString("UserRole") ?? "User";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="mb-4">
+            <i class="bi bi-person-circle"></i> My Profile
+        </h1>
+
+        <!-- Profile Information Card -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-info-circle"></i> Account Information
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong><i class="bi bi-person"></i> Username:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        @userName
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong><i class="bi bi-envelope"></i> Email:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        @userEmail
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong><i class="bi bi-shield-check"></i> Role:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        <span class="badge bg-info">@userRole</span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4">
+                        <strong><i class="bi bi-clock"></i> Session Status:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        <span class="badge bg-success">
+                            <i class="bi bi-check-circle"></i> Active
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions Card -->
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">
+                <i class="bi bi-lightning"></i> Quick Actions
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary">
+                        <i class="bi bi-speedometer2"></i> Go to Dashboard
+                    </a>
+                    <a asp-controller="Dashboard" asp-action="History" class="btn btn-outline-secondary">
+                        <i class="bi bi-clock-history"></i> View Transaction History
+                    </a>
+                    <a asp-controller="Reports" asp-action="Index" class="btn btn-outline-info">
+                        <i class="bi bi-file-earmark-bar-graph"></i> Generate Reports
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Card -->
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <i class="bi bi-shield-lock"></i> Security & Privacy
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">
+                    <i class="bi bi-info-circle"></i> Manage your account security settings
+                </p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-outline-warning" disabled>
+                        <i class="bi bi-key"></i> Change Password
+                    </button>
+                    <button class="btn btn-outline-secondary" disabled>
+                        <i class="bi bi-shield-check"></i> Two-Factor Auth
+                    </button>
+                    <button class="btn btn-outline-info" disabled>
+                        <i class="bi bi-eye"></i> View Login History
+                    </button>
+                </div>
+                <p class="text-muted mt-3 mb-0">
+                    <small><i class="bi bi-exclamation-circle"></i> These features are coming soon!</small>
+                </p>
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <div class="mt-4 text-center">
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-lg btn-primary">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>

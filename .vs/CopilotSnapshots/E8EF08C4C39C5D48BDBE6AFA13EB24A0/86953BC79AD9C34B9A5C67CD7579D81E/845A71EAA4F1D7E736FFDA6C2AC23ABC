@@ -1,0 +1,44 @@
+﻿namespace DigitalBanking.Application.DTOs;
+
+/// <summary>
+/// DTO ответа на успешный депозит.
+/// Возвращается после успешного пополнения баланса.
+/// </summary>
+public class DepositResponse
+{
+    /// <summary>
+    /// Новый баланс пользователя после депозита
+    /// </summary>
+    public decimal NewBalance { get; set; }
+
+    /// <summary>
+    /// Сообщение об успешном выполнении операции
+    /// </summary>
+    public string Message { get; set; } = string.Empty;
+
+    /// <summary>
+    /// ID созданной транзакции
+    /// </summary>
+    public long TransactionId { get; set; }
+
+    /// <summary>
+    /// Валюта
+    /// </summary>
+    public string Currency { get; set; } = "USD";
+
+    /// <summary>
+    /// Client Secret от Stripe (если платёж только создан, но не завершён).
+    /// Используется клиентом для подтверждения оплаты через Stripe.js.
+    /// </summary>
+    public string? StripeClientSecret { get; set; }
+
+    /// <summary>
+    /// ID PaymentIntent в Stripe
+    /// </summary>
+    public string? StripePaymentIntentId { get; set; }
+
+    /// <summary>
+    /// Требуется ли дополнительное подтверждение платежа на клиенте
+    /// </summary>
+    public bool RequiresPaymentConfirmation { get; set; }
+}

@@ -1,0 +1,140 @@
+﻿using System.Text.Json;
+using DigitalBanking.Web.Services;
+using Microsoft.AspNetCore.Mvc;
+
+namespace DigitalBanking.Web.Controllers;
+
+[Route("[controller]/[action]")]
+public class HistoryController : Controller
+{
+    private readonly IApiClient _apiClient;
+
+    public HistoryController(IApiClient apiClient)
+    {
+        _apiClient = apiClient;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Index(DateTime? from = null, DateTime? to = null)
+    {
+        // Ensure the user is authenticated (session contains JwtToken)
+        var token = HttpContext.Session.GetString("JwtToken");
+        if (string.IsNullOrEmpty(token))
+        {
+            return RedirectToAction("Login", "Account");
+        }
+
+        try
+        {
+            var url = "/api/transactions/my";
+            var query = new List<string>();
+            if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
+            if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
+            if (query.Any()) url += "?" + string.Join("&", query);
+
+            var response = await _apiClient.GetAsync(url);
+            if (!response.IsSuccessStatusCode)
+            {
+                var err = await response.GetErrorMessageAsync();
+                ViewBag.ErrorMessage = err;
+                return View(new List<object>());
+            }
+
+            var content = await response.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(content);
+            var root = doc.RootElement;
+            List<object> transactions = new();
+
+            if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("transactions", out var txs))
+            {
+                transactions = JsonSerializer.Deserialize<List<object>>(txs.GetRawText(), new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+            }
+            else if (root.ValueKind == JsonValueKind.Array)
+            {
+                transactions = JsonSerializer.Deserialize<List<object>>(content, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+            }
+
+            ViewBag.FromDate = from;
+            ViewBag.ToDate = to;
+            ViewBag.TotalCount = root.TryGetProperty("total", out var totalEl) && totalEl.TryGetInt32(out var totalVal) ? totalVal : transactions.Count;
+
+            // We return the raw JSON objects to the view and use dynamic rendering there
+            return View(transactions);
+        }
+        catch (Exception ex)
+        {
+            ViewBag.ErrorMessage = $"Failed to load transaction history: {ex.Message}";
+            return View(new List<object>());
+        }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> DownloadPdf(DateTime? from = null, DateTime? to = null)
+    {
+        var token = HttpContext.Session.GetString("JwtToken");
+        if (string.IsNullOrEmpty(token))
+        {
+            return RedirectToAction("Login", "Account");
+        }
+
+        try
+        {
+            var url = "/api/reports/transactions/pdf";
+            var query = new List<string>();
+            if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
+            if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
+            if (query.Any()) url += "?" + string.Join("&", query);
+
+            var response = await _apiClient.GetAsync(url);
+            if (!response.IsSuccessStatusCode)
+            {
+                var err = await response.GetErrorMessageAsync();
+                TempData["ErrorMessage"] = err;
+                return RedirectToAction(nameof(Index), new { from, to });
+            }
+
+            var bytes = await response.Content.ReadAsByteArrayAsync();
+            return File(bytes, "application/pdf", $"transactions_{DateTime.UtcNow:yyyyMMdd}.pdf");
+        }
+        catch (Exception ex)
+        {
+            TempData["ErrorMessage"] = $"Failed to download PDF: {ex.Message}";
+            return RedirectToAction(nameof(Index), new { from, to });
+        }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> DownloadWord(DateTime? from = null, DateTime? to = null)
+    {
+        var token = HttpContext.Session.GetString("JwtToken");
+        if (string.IsNullOrEmpty(token))
+        {
+            return RedirectToAction("Login", "Account");
+        }
+
+        try
+        {
+            var url = "/api/reports/transactions/word";
+            var query = new List<string>();
+            if (from.HasValue) query.Add($"from={from.Value:yyyy-MM-dd}");
+            if (to.HasValue) query.Add($"to={to.Value:yyyy-MM-dd}");
+            if (query.Any()) url += "?" + string.Join("&", query);
+
+            var response = await _apiClient.GetAsync(url);
+            if (!response.IsSuccessStatusCode)
+            {
+                var err = await response.GetErrorMessageAsync();
+                TempData["ErrorMessage"] = err;
+                return RedirectToAction(nameof(Index), new { from, to });
+            }
+
+            var bytes = await response.Content.ReadAsByteArrayAsync();
+            return File(bytes, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"transactions_{DateTime.UtcNow:yyyyMMdd}.docx");
+        }
+        catch (Exception ex)
+        {
+            TempData["ErrorMessage"] = $"Failed to download Word document: {ex.Message}";
+            return RedirectToAction(nameof(Index), new { from, to });
+        }
+    }
+}

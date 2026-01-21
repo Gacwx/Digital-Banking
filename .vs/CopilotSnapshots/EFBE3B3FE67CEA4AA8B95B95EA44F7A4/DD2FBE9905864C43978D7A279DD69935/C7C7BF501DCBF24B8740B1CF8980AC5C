@@ -1,0 +1,208 @@
+﻿using System.Security.Claims;
+using DigitalBanking.Application.DTOs;
+using DigitalBanking.Application.Interfaces;
+using DigitalBanking.Domain.Entities;
+using DigitalBanking.Domain.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace DigitalBanking.Api.Controllers;
+
+/// <summary>
+/// Контроллер для управления финансовыми транзакциями.
+/// 
+/// Все таблицы и связи в Oracle были созданы через EF Core миграции:
+/// - dotnet ef migrations add InitialCreate -p DigitalBanking.Infrastructure -s DigitalBanking.Api -o Persistence/Migrations
+/// - dotnet ef database update -p DigitalBanking.Infrastructure -s DigitalBanking.Api
+/// 
+/// Таблицы: USERS, TRANSACTIONS, NOTIFICATIONS, CHAT_MESSAGES, FILE_RESOURCES, AUDIT_LOGS
+/// </summary>
+[Route("api/[controller]")]
+[ApiController]
+[Authorize]
+public class TransactionsController : ControllerBase
+{
+    private readonly ITransactionService _transactionService;
+    private readonly IGenericRepository<Transaction> _transactionRepository;
+
+    public TransactionsController(
+        ITransactionService transactionService,
+        IGenericRepository<Transaction> transactionRepository)
+    {
+        _transactionService = transactionService;
+        _transactionRepository = transactionRepository;
+    }
+
+    /// <summary>
+    /// Перевод денег другому пользователю
+    /// </summary>
+    /// <param name="request">Данные для перевода</param>
+    /// <param name="cancellationToken">Токен отмены</param>
+    /// <returns>Результат транзакции</returns>
+    [HttpPost("transfer")]
+    public async Task<IActionResult> Transfer(
+        [FromBody] TransferRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            // Получение ID текущего пользователя из JWT токена
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value 
+                           ?? User.FindFirst("sub")?.Value;
+
+            if (string.IsNullOrEmpty(userIdClaim) || !Guid.TryParse(userIdClaim, out var fromUserId))
+            {
+                return Unauthorized(new { Message = "Невалидный токен пользователя" });
+            }
+
+            // Выполнение перевода через сервис
+            var result = await _transactionService.TransferAsync(
+                fromUserId,
+                request,
+                cancellationToken);
+
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Бизнес-ошибки (недостаточно средств, пользователь заблокирован и т.д.)
+            return BadRequest(new { Message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            // Непредвиденные ошибки
+            return StatusCode(500, new 
+            { 
+                Message = "Внутренняя ошибка сервера при выполнении перевода", 
+                Details = ex.Message 
+            });
+        }
+    }
+
+    /// <summary>
+    /// Получить список транзакций текущего пользователя
+    /// </summary>
+    /// <param name="from">Начальная дата для фильтрации (опционально)</param>
+    /// <param name="to">Конечная дата для фильтрации (опционально)</param>
+    /// <returns>Список транзакций</returns>
+    [HttpGet("my")]
+    public async Task<IActionResult> GetMyTransactions(
+        [FromQuery] DateTime? from = null,
+        [FromQuery] DateTime? to = null)
+    {
+        try
+        {
+            // Получение ID текущего пользователя из JWT токена
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value 
+                           ?? User.FindFirst("sub")?.Value;
+
+            if (string.IsNullOrEmpty(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId))
+            {
+                return Unauthorized(new { Message = "Невалидный токен пользователя" });
+            }
+
+            // Базовый запрос: все транзакции пользователя (отправленные и полученные)
+            var query = _transactionRepository.Query()
+                .Where(t => t.FromUserId == userId || t.ToUserId == userId);
+
+            // Фильтрация по дате начала
+            if (from.HasValue)
+            {
+                query = query.Where(t => t.CreatedAt >= from.Value);
+            }
+
+            // Фильтрация по дате окончания
+            if (to.HasValue)
+            {
+                query = query.Where(t => t.CreatedAt <= to.Value);
+            }
+
+            // Сортировка по дате создания (новые первыми)
+            var transactions = await query
+                .OrderByDescending(t => t.CreatedAt)
+                .Select(t => new TransactionListItemDto(
+                    TransactionId: t.Id,
+                    FromUserId: t.FromUserId,
+                    ToUserId: t.ToUserId,
+                    Amount: t.Amount,
+                    Currency: t.Currency,
+                    CreatedAt: t.CreatedAt,
+                    Status: t.Status,
+                    Type: t.Type,
+                    Description: t.Description
+                ))
+                .ToListAsync();
+
+            return Ok(new
+            {
+                Total = transactions.Count,
+                From = from,
+                To = to,
+                Transactions = transactions
+            });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new 
+            { 
+                Message = "Внутренняя ошибка сервера при получении транзакций", 
+                Details = ex.Message 
+            });
+        }
+    }
+
+    /// <summary>
+    /// Получить детали конкретной транзакции
+    /// </summary>
+    /// <param name="id">ID транзакции</param>
+    /// <returns>Детали транзакции</returns>
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetTransactionById(long id)
+    {
+        try
+        {
+            // Получение ID текущего пользователя из JWT токена
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value 
+                           ?? User.FindFirst("sub")?.Value;
+
+            if (string.IsNullOrEmpty(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId))
+            {
+                return Unauthorized(new { Message = "Невалидный токен пользователя" });
+            }
+
+            // Поиск транзакции
+            var transaction = await _transactionRepository.Query()
+                .Where(t => t.Id == id && (t.FromUserId == userId || t.ToUserId == userId))
+                .FirstOrDefaultAsync();
+
+            if (transaction == null)
+            {
+                return NotFound(new { Message = $"Транзакция с ID {id} не найдена или недоступна" });
+            }
+
+            // Формирование результата
+            var result = new TransactionListItemDto(
+                TransactionId: transaction.Id,
+                FromUserId: transaction.FromUserId,
+                ToUserId: transaction.ToUserId,
+                Amount: transaction.Amount,
+                Currency: transaction.Currency,
+                CreatedAt: transaction.CreatedAt,
+                Status: transaction.Status,
+                Type: transaction.Type,
+                Description: transaction.Description
+            );
+
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new 
+            { 
+                Message = "Внутренняя ошибка сервера при получении транзакции", 
+                Details = ex.Message 
+            });
+        }
+    }
+}
